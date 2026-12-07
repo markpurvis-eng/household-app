@@ -2,6 +2,9 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.3.1 (7 Dec 2026)
+- Bills: bills can now be one-off (no frequency); shown as "one-off" and left out of the yearly total.
+
 ## v0.3.0 (7 Dec 2026)
 - Documents: new Docs tab (upload from phone, open via signed link, delete); documents can now arrive from email via the Drive inbox.
 - Database migration `documents_email_ingest`: drive_file_id, migrated_at, original_filename, mime_type, issued_on, reference_number, source, source_ref (dedupe).

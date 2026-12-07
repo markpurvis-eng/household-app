@@ -116,6 +116,7 @@ function BillForm({
         <option value="monthly">Monthly</option>
         <option value="quarterly">Quarterly</option>
         <option value="annual">Annually</option>
+        <option value="">One-off (not in yearly total)</option>
       </select>
       <input type="number" min="1" max="31" placeholder="Day of month paid (optional)" value={f.payment_day} onChange={set('payment_day')} className={inputCls} />
       <label className="text-sm text-slate-600">
@@ -187,7 +188,7 @@ export default function Bills() {
 
   const propertyName = useMemo(() => new Map(properties.map((p) => [p.id, p.name])), [properties])
   const supplierName = useMemo(() => new Map(suppliers.map((s) => [s.id, s.name])), [suppliers])
-  const yearly = useMemo(() => rows.reduce((sum, b) => sum + annualise(b.amount, b.frequency), 0), [rows])
+  const yearly = useMemo(() => rows.reduce((sum, b) => (b.frequency ? sum + annualise(b.amount, b.frequency) : sum), 0), [rows])
 
   const reload = () => setReloadKey((k) => k + 1)
 
@@ -265,7 +266,7 @@ export default function Bills() {
                   </div>
                   <p className="text-right text-sm font-medium">
                     {formatGBP(b.amount)}
-                    <span className="font-normal text-slate-500"> /{FREQ_LABEL[b.frequency ?? 'annual'] ?? 'year'}</span>
+                    <span className="font-normal text-slate-500">{b.frequency ? ` /${FREQ_LABEL[b.frequency] ?? 'year'}` : ' one-off'}</span>
                   </p>
                 </div>
                 {b.contract_end_date && (
