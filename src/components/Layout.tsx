@@ -1,10 +1,14 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { supabase } from '../lib/supabase.ts'
+import { APP_VERSION } from '../lib/version.ts'
 
 const links = [
   { to: '/', label: 'Home', end: true },
   { to: '/projects', label: 'Projects', end: false },
   { to: '/jobs', label: 'Jobs', end: false },
+  { to: '/policies', label: 'Policies', end: false },
+  { to: '/bills', label: 'Bills', end: false },
+  { to: '/documents', label: 'Docs', end: false },
   { to: '/suppliers', label: 'Suppliers', end: false },
 ]
 
@@ -12,7 +16,9 @@ export default function Layout() {
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col">
       <header className="flex items-center justify-between px-4 py-3">
-        <h1 className="text-lg font-semibold">Household</h1>
+        <h1 className="text-lg font-semibold">
+          Household <span className="text-xs font-normal text-slate-400">v{APP_VERSION}</span>
+        </h1>
         <button
           type="button"
           onClick={() => supabase.auth.signOut()}
@@ -32,7 +38,7 @@ export default function Layout() {
                 to={l.to}
                 end={l.end}
                 className={({ isActive }) =>
-                  `block py-3 text-center text-sm ${isActive ? 'font-semibold text-blue-700' : 'text-slate-600'}`
+                  `block py-3 text-center text-xs sm:text-sm ${isActive ? 'font-semibold text-blue-700' : 'text-slate-600'}`
                 }
               >
                 {l.label}

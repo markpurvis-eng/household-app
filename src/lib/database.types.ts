@@ -184,17 +184,25 @@ export type Database = {
           asset_id: string | null
           created_at: string
           created_by: string | null
+          drive_file_id: string | null
           expires_on: string | null
           household_id: string
           id: string
+          issued_on: string | null
           job_id: string | null
           kind: string | null
+          migrated_at: string | null
+          mime_type: string | null
           notes: string | null
+          original_filename: string | null
           policy_id: string | null
           project_id: string | null
           property_id: string | null
           purchase_id: string | null
           quote_id: string | null
+          reference_number: string | null
+          source: string | null
+          source_ref: string | null
           storage_path: string | null
           supplier_id: string | null
           tags: string[]
@@ -206,17 +214,25 @@ export type Database = {
           asset_id?: string | null
           created_at?: string
           created_by?: string | null
+          drive_file_id?: string | null
           expires_on?: string | null
           household_id?: string
           id?: string
+          issued_on?: string | null
           job_id?: string | null
           kind?: string | null
+          migrated_at?: string | null
+          mime_type?: string | null
           notes?: string | null
+          original_filename?: string | null
           policy_id?: string | null
           project_id?: string | null
           property_id?: string | null
           purchase_id?: string | null
           quote_id?: string | null
+          reference_number?: string | null
+          source?: string | null
+          source_ref?: string | null
           storage_path?: string | null
           supplier_id?: string | null
           tags?: string[]
@@ -227,17 +243,25 @@ export type Database = {
           asset_id?: string | null
           created_at?: string
           created_by?: string | null
+          drive_file_id?: string | null
           expires_on?: string | null
           household_id?: string
           id?: string
+          issued_on?: string | null
           job_id?: string | null
           kind?: string | null
+          migrated_at?: string | null
+          mime_type?: string | null
           notes?: string | null
+          original_filename?: string | null
           policy_id?: string | null
           project_id?: string | null
           property_id?: string | null
           purchase_id?: string | null
           quote_id?: string | null
+          reference_number?: string | null
+          source?: string | null
+          source_ref?: string | null
           storage_path?: string | null
           supplier_id?: string | null
           tags?: string[]

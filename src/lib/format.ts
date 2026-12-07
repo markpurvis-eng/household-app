@@ -38,3 +38,19 @@ export function todayISO(): string {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
+
+const PERIODS_PER_YEAR: Record<string, number> = { weekly: 52, monthly: 12, quarterly: 4, annual: 1 }
+
+/** Yearly cost of an amount paid at the given frequency (no frequency = treated as yearly). */
+export function annualise(amount: number | null | undefined, frequency: string | null | undefined): number {
+  if (amount == null) return 0
+  return amount * (PERIODS_PER_YEAR[frequency ?? 'annual'] ?? 1)
+}
+
+/** Same date one year later, as YYYY-MM-DD (29 Feb moves to 28 Feb). */
+export function addYearISO(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  const next = new Date(y + 1, m - 1, d)
+  if (next.getMonth() !== m - 1) next.setDate(0)
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`
+}

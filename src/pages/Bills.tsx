@@ -1,0 +1,308 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { supabase } from '../lib/supabase.ts'
+import type { Database } from '../lib/database.types.ts'
+import { annualise, formatDate, formatGBP } from '../lib/format.ts'
+import { cardCls, dangerBtn, dueInfo, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
+
+type Tables = Database['public']['Tables']
+type Bill = Tables['bills']['Row']
+type Property = Tables['properties']['Row']
+type Supplier = Tables['suppliers']['Row']
+
+const CATEGORIES = [
+  'Energy',
+  'Water',
+  'Council tax',
+  'Broadband',
+  'Mobile',
+  'TV licence',
+  'Subscription',
+  'Mortgage or rent',
+  'Service plan',
+  'Other',
+]
+
+const FREQ_LABEL: Record<string, string> = {
+  weekly: 'week',
+  monthly: 'month',
+  quarterly: 'quarter',
+  annual: 'year',
+}
+
+interface FormState {
+  name: string
+  category: string
+  amount: string
+  frequency: string
+  payment_day: string
+  contract_end_date: string
+  supplier_id: string
+  property_id: string
+  notes: string
+}
+
+function toForm(b?: Bill): FormState {
+  return {
+    name: b?.name ?? '',
+    category: b?.category ?? '',
+    amount: b?.amount != null ? String(b.amount) : '',
+    frequency: b?.frequency ?? 'monthly',
+    payment_day: b?.payment_day != null ? String(b.payment_day) : '',
+    contract_end_date: b?.contract_end_date ?? '',
+    supplier_id: b?.supplier_id ?? '',
+    property_id: b?.property_id ?? '',
+    notes: b?.notes ?? '',
+  }
+}
+
+function toPayload(f: FormState): Tables['bills']['Insert'] {
+  return {
+    name: f.name.trim(),
+    category: f.category.trim() || null,
+    amount: f.amount === '' ? null : Number(f.amount),
+    frequency: f.frequency || null,
+    payment_day: f.payment_day === '' ? null : Number(f.payment_day),
+    contract_end_date: f.contract_end_date || null,
+    supplier_id: f.supplier_id || null,
+    property_id: f.property_id || null,
+    notes: f.notes.trim() || null,
+  }
+}
+
+function BillForm({
+  initial,
+  properties,
+  suppliers,
+  onDone,
+  onCancel,
+}: {
+  initial?: Bill
+  properties: Property[]
+  suppliers: Supplier[]
+  onDone: () => void
+  onCancel: () => void
+}) {
+  const [f, setF] = useState<FormState>(toForm(initial))
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const set = (key: keyof FormState) => (e: { target: { value: string } }) =>
+    setF((prev) => ({ ...prev, [key]: e.target.value }))
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setSaving(true)
+    setError(null)
+    const payload = toPayload(f)
+    const { error: err } = initial
+      ? await supabase.from('bills').update(payload).eq('id', initial.id)
+      : await supabase.from('bills').insert(payload)
+    setSaving(false)
+    if (err) setError(err.message)
+    else onDone()
+  }
+
+  return (
+    <form onSubmit={submit} className={`${cardCls} grid gap-2 p-3 sm:grid-cols-2`}>
+      <input required placeholder="Name (e.g. Octopus electricity)" value={f.name} onChange={set('name')} className={inputCls} />
+      <input list="bill-categories" placeholder="Category" value={f.category} onChange={set('category')} className={inputCls} />
+      <datalist id="bill-categories">
+        {CATEGORIES.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+      <input type="number" step="0.01" placeholder="Amount" value={f.amount} onChange={set('amount')} className={inputCls} />
+      <select value={f.frequency} onChange={set('frequency')} className={inputCls}>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="quarterly">Quarterly</option>
+        <option value="annual">Annually</option>
+      </select>
+      <input type="number" min="1" max="31" placeholder="Day of month paid (optional)" value={f.payment_day} onChange={set('payment_day')} className={inputCls} />
+      <label className="text-sm text-slate-600">
+        Contract ends (optional)
+        <input type="date" value={f.contract_end_date} onChange={set('contract_end_date')} className={inputCls} />
+      </label>
+      <select value={f.supplier_id} onChange={set('supplier_id')} className={inputCls}>
+        <option value="">Supplier (optional)…</option>
+        {suppliers.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.name}
+          </option>
+        ))}
+      </select>
+      <select value={f.property_id} onChange={set('property_id')} className={inputCls}>
+        <option value="">Property (optional)…</option>
+        {properties.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.name}
+          </option>
+        ))}
+      </select>
+      <input placeholder="Notes" value={f.notes} onChange={set('notes')} className={`${inputCls} sm:col-span-2`} />
+      {error && <p className="text-sm text-red-600 sm:col-span-2">{error}</p>}
+      <div className="flex gap-2 sm:col-span-2">
+        <button type="submit" disabled={saving} className={`${primaryBtn} flex-1`}>
+          {saving ? 'Saving…' : initial ? 'Save changes' : 'Add bill'}
+        </button>
+        <button type="button" onClick={onCancel} className={linkBtn}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}
+
+export default function Bills() {
+  const [rows, setRows] = useState<Bill[]>([])
+  const [properties, setProperties] = useState<Property[]>([])
+  const [suppliers, setSuppliers] = useState<Supplier[]>([])
+  const [editing, setEditing] = useState<string | null>(null) // bill id, 'new' or null
+  const [reloadKey, setReloadKey] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      const [b, p, s] = await Promise.all([
+        supabase.from('bills').select('*').order('category', { nullsFirst: false }).order('name'),
+        supabase.from('properties').select('*').order('name'),
+        supabase.from('suppliers').select('*').order('name'),
+      ])
+      if (cancelled) return
+      const err = b.error ?? p.error ?? s.error
+      if (err) setError(err.message)
+      else {
+        setRows(b.data ?? [])
+        setProperties(p.data ?? [])
+        setSuppliers(s.data ?? [])
+      }
+      setLoading(false)
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [reloadKey])
+
+  const propertyName = useMemo(() => new Map(properties.map((p) => [p.id, p.name])), [properties])
+  const supplierName = useMemo(() => new Map(suppliers.map((s) => [s.id, s.name])), [suppliers])
+  const yearly = useMemo(() => rows.reduce((sum, b) => sum + annualise(b.amount, b.frequency), 0), [rows])
+
+  const reload = () => setReloadKey((k) => k + 1)
+
+  async function remove(b: Bill) {
+    if (!window.confirm(`Delete ${b.name}?`)) return
+    const { error: err } = await supabase.from('bills').delete().eq('id', b.id)
+    if (err) setError(err.message)
+    else reload()
+  }
+
+  if (loading) return <p className="text-slate-500">Loading…</p>
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold">Bills and subscriptions</h2>
+        <button type="button" className={primaryBtn} onClick={() => setEditing(editing === 'new' ? null : 'new')}>
+          {editing === 'new' ? 'Cancel' : 'Add bill'}
+        </button>
+      </div>
+
+      {error && <p className="text-red-600">{error}</p>}
+
+      {editing === 'new' && (
+        <BillForm
+          properties={properties}
+          suppliers={suppliers}
+          onCancel={() => setEditing(null)}
+          onDone={() => {
+            setEditing(null)
+            reload()
+          }}
+        />
+      )}
+
+      {rows.length > 0 && (
+        <p className="text-sm text-slate-600">
+          {rows.length} {rows.length === 1 ? 'bill' : 'bills'} · about {formatGBP(yearly / 12)} a month · {formatGBP(yearly)} a year
+        </p>
+      )}
+
+      {rows.length === 0 && editing !== 'new' ? (
+        <p className="text-slate-500">No bills yet.</p>
+      ) : (
+        <ul className="space-y-2">
+          {rows.map((b) =>
+            editing === b.id ? (
+              <li key={b.id}>
+                <BillForm
+                  initial={b}
+                  properties={properties}
+                  suppliers={suppliers}
+                  onCancel={() => setEditing(null)}
+                  onDone={() => {
+                    setEditing(null)
+                    reload()
+                  }}
+                />
+              </li>
+            ) : (
+              <li key={b.id} className={`${cardCls} px-3 py-2`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-medium">{b.name}</p>
+                    <p className="text-sm text-slate-500">
+                      {[
+                        b.category,
+                        b.supplier_id ? supplierName.get(b.supplier_id) : null,
+                        b.property_id ? propertyName.get(b.property_id) : null,
+                        b.payment_day ? `paid on the ${b.payment_day}${ordinal(b.payment_day)}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || 'No details'}
+                    </p>
+                  </div>
+                  <p className="text-right text-sm font-medium">
+                    {formatGBP(b.amount)}
+                    <span className="font-normal text-slate-500"> /{FREQ_LABEL[b.frequency ?? 'annual'] ?? 'year'}</span>
+                  </p>
+                </div>
+                {b.contract_end_date && (
+                  <p className="mt-1 text-sm">
+                    Contract ends {formatDate(b.contract_end_date)}{' '}
+                    <span className={dueInfo(b.contract_end_date).cls}>({dueInfo(b.contract_end_date).label})</span>
+                  </p>
+                )}
+                {b.notes && <p className="text-sm text-slate-500">{b.notes}</p>}
+                <div className="mt-1 flex gap-4">
+                  <button type="button" className={linkBtn} onClick={() => setEditing(b.id)}>
+                    Edit
+                  </button>
+                  <button type="button" className={dangerBtn} onClick={() => remove(b)}>
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ),
+          )}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function ordinal(n: number): string {
+  const v = n % 100
+  if (v >= 11 && v <= 13) return 'th'
+  switch (n % 10) {
+    case 1:
+      return 'st'
+    case 2:
+      return 'nd'
+    case 3:
+      return 'rd'
+    default:
+      return 'th'
+  }
+}

@@ -1,0 +1,15 @@
+# Changelog
+
+Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
+
+## v0.3.0 (7 Dec 2026)
+- Documents: new Docs tab (upload from phone, open via signed link, delete); documents can now arrive from email via the Drive inbox.
+- Database migration `documents_email_ingest`: drive_file_id, migrated_at, original_filename, mime_type, issued_on, reference_number, source, source_ref (dedupe).
+- `scripts/migrate-drive-documents.mjs` moves staged Drive files into the `household-docs` bucket.
+- App version shown in the header; this changelog added.
+
+## v0.2.0
+- Policies (with Renewed button) and Bills screens.
+
+## v0.1.0
+- Auth, Home (due soon, project spend), Projects, Jobs, Job detail (quotes, variations, payments), Suppliers.

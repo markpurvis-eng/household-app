@@ -26,6 +26,8 @@ npm run dev
 - Home: everything due in the next 90 days (renewals, warranties, payments, expiries, reminders) and project spend against budget
 - Projects: list, with a link to each project's jobs
 - Jobs: list with filters, new job form, and a job page covering quotes (accept or reject), variations, payment schedule (deposit, stages, final), payments made and totals (quoted, contract, paid, outstanding)
+- Policies: insurance policies with premium, excess, renewal date, annual cost total, and a Renewed button that rolls the renewal date on a year (and optionally updates the premium)
+- Bills: bills and subscriptions with amount, frequency, contract end date, and monthly and yearly totals
 - Suppliers: directory with add form
 
 ## Schema changes
