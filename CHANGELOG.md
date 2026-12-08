@@ -2,6 +2,10 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.5.0 (8 Dec 2026)
+- Assets: new tab listing each asset with its details, linked work and documents.
+- Bottom menu is now two rows of four on phones.
+
 ## v0.4.1 (8 Dec 2026)
 - Bills: added Home maintenance and Car maintenance to the category suggestions.
 

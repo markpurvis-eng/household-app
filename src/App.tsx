@@ -10,6 +10,7 @@ import JobDetail from './pages/JobDetail.tsx'
 import Policies from './pages/Policies.tsx'
 import Bills from './pages/Bills.tsx'
 import Documents from './pages/Documents.tsx'
+import Assets from './pages/Assets.tsx'
 
 export default function App() {
   const { session, loading } = useAuth()
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="policies" element={<Policies />} />
         <Route path="bills" element={<Bills />} />
         <Route path="documents" element={<Documents />} />
+        <Route path="assets" element={<Assets />} />
         <Route path="suppliers" element={<Suppliers />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

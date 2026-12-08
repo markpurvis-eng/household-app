@@ -4,7 +4,7 @@ import type { Database } from './database.types.ts'
 const BUCKET = 'household-docs'
 
 export type DocLink = Partial<
-  Pick<Database['public']['Tables']['documents']['Insert'], 'bill_id' | 'policy_id' | 'job_id' | 'supplier_id' | 'property_id'>
+  Pick<Database['public']['Tables']['documents']['Insert'], 'bill_id' | 'policy_id' | 'job_id' | 'supplier_id' | 'asset_id' | 'property_id'>
 >
 
 /** Opens a stored document in a new tab via a short-lived signed link. Returns an error message, or null. */

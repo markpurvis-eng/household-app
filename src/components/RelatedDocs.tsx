@@ -3,10 +3,10 @@ import { supabase } from '../lib/supabase.ts'
 import { openDocument, uploadDocument } from '../lib/docs.ts'
 import { linkBtn } from '../lib/ui.ts'
 
-type Column = 'bill_id' | 'policy_id' | 'job_id' | 'supplier_id'
+type Column = 'bill_id' | 'policy_id' | 'job_id' | 'supplier_id' | 'asset_id'
 type Doc = { id: string; title: string; storage_path: string | null; drive_file_id: string | null }
 
-/** Documents linked to one bill, policy, job or supplier, with a button to attach another. */
+/** Documents linked to one bill, policy, job, supplier or asset, with a button to attach another. */
 export default function RelatedDocs({ column, id }: { column: Column; id: string }) {
   const [docs, setDocs] = useState<Doc[]>([])
   const [error, setError] = useState<string | null>(null)

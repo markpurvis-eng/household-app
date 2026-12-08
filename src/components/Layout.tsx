@@ -9,6 +9,7 @@ const links = [
   { to: '/policies', label: 'Policies', end: false },
   { to: '/bills', label: 'Bills', end: false },
   { to: '/documents', label: 'Docs', end: false },
+  { to: '/assets', label: 'Assets', end: false },
   { to: '/suppliers', label: 'Suppliers', end: false },
 ]
 
@@ -31,14 +32,14 @@ export default function Layout() {
         <Outlet />
       </main>
       <nav className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
-        <ul className="mx-auto flex max-w-3xl">
+        <ul className="mx-auto grid max-w-3xl grid-cols-4 sm:grid-cols-8">
           {links.map((l) => (
-            <li key={l.to} className="flex-1">
+            <li key={l.to}>
               <NavLink
                 to={l.to}
                 end={l.end}
                 className={({ isActive }) =>
-                  `block py-3 text-center text-xs sm:text-sm ${isActive ? 'font-semibold text-blue-700' : 'text-slate-600'}`
+                  `block py-2 text-center text-xs sm:text-sm ${isActive ? 'font-semibold text-blue-700' : 'text-slate-600'}`
                 }
               >
                 {l.label}
