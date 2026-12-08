@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase.ts'
 import type { Database } from '../lib/database.types.ts'
 import { addYearISO, annualise, formatDate, formatGBP } from '../lib/format.ts'
+import RelatedDocs from '../components/RelatedDocs.tsx'
 import { cardCls, dangerBtn, dueInfo, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
 
 type Tables = Database['public']['Tables']
@@ -281,6 +282,7 @@ export default function Policies() {
                   <span className={dueInfo(p.renewal_date).cls}>({dueInfo(p.renewal_date).label})</span>
                 </p>
                 {p.notes && <p className="text-sm text-slate-500">{p.notes}</p>}
+                <RelatedDocs column="policy_id" id={p.id} />
                 <div className="mt-1 flex gap-4">
                   <button type="button" className={linkBtn} onClick={() => setEditing(p.id)}>
                     Edit

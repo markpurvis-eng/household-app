@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase.ts'
 import type { Database } from '../lib/database.types.ts'
 import { annualise, formatDate, formatGBP } from '../lib/format.ts'
+import RelatedDocs from '../components/RelatedDocs.tsx'
 import { cardCls, dangerBtn, dueInfo, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
 
 type Tables = Database['public']['Tables']
@@ -276,6 +277,7 @@ export default function Bills() {
                   </p>
                 )}
                 {b.notes && <p className="text-sm text-slate-500">{b.notes}</p>}
+                <RelatedDocs column="bill_id" id={b.id} />
                 <div className="mt-1 flex gap-4">
                   <button type="button" className={linkBtn} onClick={() => setEditing(b.id)}>
                     Edit

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase.ts'
+import RelatedDocs from '../components/RelatedDocs.tsx'
 import type { Database } from '../lib/database.types.ts'
 
 type Supplier = Database['public']['Tables']['suppliers']['Row']
@@ -88,6 +89,7 @@ export default function Suppliers() {
               <p className="text-sm text-slate-500">
                 {[s.phone, s.email].filter(Boolean).join(' · ') || 'No contact details'}
               </p>
+              <RelatedDocs column="supplier_id" id={s.id} />
             </li>
           ))}
         </ul>

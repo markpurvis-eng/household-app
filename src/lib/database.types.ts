@@ -182,6 +182,7 @@ export type Database = {
       documents: {
         Row: {
           asset_id: string | null
+          bill_id: string | null
           created_at: string
           created_by: string | null
           drive_file_id: string | null
@@ -212,6 +213,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           asset_id?: string | null
+          bill_id?: string | null
           created_at?: string
           created_by?: string | null
           drive_file_id?: string | null
@@ -241,6 +243,7 @@ export type Database = {
         }
         Update: {
           asset_id?: string | null
+          bill_id?: string | null
           created_at?: string
           created_by?: string | null
           drive_file_id?: string | null
@@ -274,6 +277,13 @@ export type Database = {
             columns: ["asset_id"]
             isOneToOne: false
             referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_bill_id_fkey"
+            columns: ["bill_id"]
+            isOneToOne: false
+            referencedRelation: "bills"
             referencedColumns: ["id"]
           },
           {

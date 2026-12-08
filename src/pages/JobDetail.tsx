@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import RelatedDocs from '../components/RelatedDocs.tsx'
 import { supabase } from '../lib/supabase.ts'
 import type { Database } from '../lib/database.types.ts'
 import { daysUntil, formatDate, formatGBP, todayISO } from '../lib/format.ts'
@@ -641,6 +642,11 @@ export default function JobDetail() {
           </ul>
         )}
       </Section>
+
+      <section className="space-y-1">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Documents</h3>
+        <RelatedDocs column="job_id" id={job.id} />
+      </section>
 
       <div className="border-t border-slate-200 pt-4">
         <button type="button" className={dangerBtn} onClick={deleteJob}>

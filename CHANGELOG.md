@@ -2,6 +2,11 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.4.0 (8 Dec 2026)
+- Related documents: bills, policies, jobs and suppliers now list their linked documents (tap to open) and have "+ Attach document" to upload one straight onto the item.
+- Migration `documents_bill_link`: documents.bill_id; DRS invoice 12485 linked to its bill.
+- Shared helpers in `src/lib/docs.ts` and `src/components/RelatedDocs.tsx`.
+
 ## v0.3.1 (7 Dec 2026)
 - Bills: bills can now be one-off (no frequency); shown as "one-off" and left out of the yearly total.
 
