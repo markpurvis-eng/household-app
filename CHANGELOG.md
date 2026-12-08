@@ -2,6 +2,9 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.4.1 (8 Dec 2026)
+- Bills: added Home maintenance and Car maintenance to the category suggestions.
+
 ## v0.4.0 (8 Dec 2026)
 - Related documents: bills, policies, jobs and suppliers now list their linked documents (tap to open) and have "+ Attach document" to upload one straight onto the item.
 - Migration `documents_bill_link`: documents.bill_id; DRS invoice 12485 linked to its bill.

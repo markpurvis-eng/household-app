@@ -20,6 +20,8 @@ const CATEGORIES = [
   'Subscription',
   'Mortgage or rent',
   'Service plan',
+  'Home maintenance',
+  'Car maintenance',
   'Other',
 ]
 
