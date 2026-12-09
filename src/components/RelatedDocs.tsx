@@ -7,8 +7,18 @@ type Column = 'bill_id' | 'policy_id' | 'job_id' | 'supplier_id' | 'asset_id'
 type Doc = { id: string; title: string; storage_path: string | null; drive_file_id: string | null }
 
 /** Documents linked to one bill, policy, job, supplier or asset, with a button to attach another. */
-export default function RelatedDocs({ column, id }: { column: Column; id: string }) {
+export default function RelatedDocs({
+  column,
+  id,
+  collapsible = false,
+}: {
+  column: Column
+  id: string
+  /** Hide the list behind a "Show N documents" button until tapped. */
+  collapsible?: boolean
+}) {
   const [docs, setDocs] = useState<Doc[]>([])
+  const [expanded, setExpanded] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -46,7 +56,12 @@ export default function RelatedDocs({ column, id }: { column: Column; id: string
 
   return (
     <div className="mt-1 text-sm">
-      {docs.length > 0 && (
+      {collapsible && docs.length > 0 && (
+        <button type="button" onClick={() => setExpanded((v) => !v)} className={`${linkBtn} block`}>
+          {expanded ? 'Hide documents' : `Show ${docs.length} ${docs.length === 1 ? 'document' : 'documents'}`}
+        </button>
+      )}
+      {docs.length > 0 && (!collapsible || expanded) && (
         <ul className="space-y-0.5">
           {docs.map((d) => (
             <li key={d.id}>

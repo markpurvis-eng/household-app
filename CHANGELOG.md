@@ -2,6 +2,9 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.6.1 (9 Dec 2026)
+- Suppliers: each supplier's documents are now hidden behind a "Show N documents" button that expands the list in the card (and "Hide documents" to close it). `RelatedDocs` has a new `collapsible` option, used only here.
+
 ## v0.6.0 (9 Dec 2026)
 - Organised by asset: Home shows "due in 90 days" (each item tagged with its asset) above a card per asset (Barbrook, Garden, Car, Rental Property, plus "+ Add asset"). An asset opens to category cards with counts (insurance, bills, jobs, appliances and warranties, reminders, documents, details), which open the existing lists filtered to that asset via `?asset=<id>`. Category set depends on the asset type (`src/lib/assetKinds.ts`).
 - Search box in the header on every screen; results list policies, bills, jobs, projects, suppliers, items, documents (tap to open), reminders and assets, each tagged with its asset.

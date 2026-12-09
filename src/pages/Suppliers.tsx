@@ -89,7 +89,7 @@ export default function Suppliers() {
               <p className="text-sm text-slate-500">
                 {[s.phone, s.email].filter(Boolean).join(' · ') || 'No contact details'}
               </p>
-              <RelatedDocs column="supplier_id" id={s.id} />
+              <RelatedDocs column="supplier_id" id={s.id} collapsible />
             </li>
           ))}
         </ul>
