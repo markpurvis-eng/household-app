@@ -9,6 +9,7 @@ type Tables = Database['public']['Tables']
 type Bill = Tables['bills']['Row']
 type Property = Tables['properties']['Row']
 type Supplier = Tables['suppliers']['Row']
+type Asset = Tables['assets']['Row']
 
 const CATEGORIES = [
   'Energy',
@@ -41,6 +42,7 @@ interface FormState {
   contract_end_date: string
   supplier_id: string
   property_id: string
+  asset_id: string
   notes: string
 }
 
@@ -54,6 +56,7 @@ function toForm(b?: Bill): FormState {
     contract_end_date: b?.contract_end_date ?? '',
     supplier_id: b?.supplier_id ?? '',
     property_id: b?.property_id ?? '',
+    asset_id: b?.asset_id ?? '',
     notes: b?.notes ?? '',
   }
 }
@@ -68,6 +71,7 @@ function toPayload(f: FormState): Tables['bills']['Insert'] {
     contract_end_date: f.contract_end_date || null,
     supplier_id: f.supplier_id || null,
     property_id: f.property_id || null,
+    asset_id: f.asset_id || null,
     notes: f.notes.trim() || null,
   }
 }
@@ -76,12 +80,14 @@ function BillForm({
   initial,
   properties,
   suppliers,
+  assets,
   onDone,
   onCancel,
 }: {
   initial?: Bill
   properties: Property[]
   suppliers: Supplier[]
+  assets: Asset[]
   onDone: () => void
   onCancel: () => void
 }) {
@@ -142,6 +148,14 @@ function BillForm({
           </option>
         ))}
       </select>
+      <select value={f.asset_id} onChange={set('asset_id')} className={inputCls}>
+        <option value="">Linked asset, e.g. car (optional)…</option>
+        {assets.map((a) => (
+          <option key={a.id} value={a.id}>
+            {a.name}
+          </option>
+        ))}
+      </select>
       <input placeholder="Notes" value={f.notes} onChange={set('notes')} className={`${inputCls} sm:col-span-2`} />
       {error && <p className="text-sm text-red-600 sm:col-span-2">{error}</p>}
       <div className="flex gap-2 sm:col-span-2">
@@ -160,6 +174,7 @@ export default function Bills() {
   const [rows, setRows] = useState<Bill[]>([])
   const [properties, setProperties] = useState<Property[]>([])
   const [suppliers, setSuppliers] = useState<Supplier[]>([])
+  const [assets, setAssets] = useState<Asset[]>([])
   const [editing, setEditing] = useState<string | null>(null) // bill id, 'new' or null
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -168,18 +183,20 @@ export default function Bills() {
   useEffect(() => {
     let cancelled = false
     async function load() {
-      const [b, p, s] = await Promise.all([
+      const [b, p, s, a] = await Promise.all([
         supabase.from('bills').select('*').order('category', { nullsFirst: false }).order('name'),
         supabase.from('properties').select('*').order('name'),
         supabase.from('suppliers').select('*').order('name'),
+        supabase.from('assets').select('*').order('name'),
       ])
       if (cancelled) return
-      const err = b.error ?? p.error ?? s.error
+      const err = b.error ?? p.error ?? s.error ?? a.error
       if (err) setError(err.message)
       else {
         setRows(b.data ?? [])
         setProperties(p.data ?? [])
         setSuppliers(s.data ?? [])
+        setAssets(a.data ?? [])
       }
       setLoading(false)
     }
@@ -190,6 +207,7 @@ export default function Bills() {
   }, [reloadKey])
 
   const propertyName = useMemo(() => new Map(properties.map((p) => [p.id, p.name])), [properties])
+  const assetName = useMemo(() => new Map(assets.map((a) => [a.id, a.name])), [assets])
   const supplierName = useMemo(() => new Map(suppliers.map((s) => [s.id, s.name])), [suppliers])
   const yearly = useMemo(() => rows.reduce((sum, b) => (b.frequency ? sum + annualise(b.amount, b.frequency) : sum), 0), [rows])
 
@@ -219,6 +237,7 @@ export default function Bills() {
         <BillForm
           properties={properties}
           suppliers={suppliers}
+          assets={assets}
           onCancel={() => setEditing(null)}
           onDone={() => {
             setEditing(null)
@@ -244,6 +263,7 @@ export default function Bills() {
                   initial={b}
                   properties={properties}
                   suppliers={suppliers}
+                  assets={assets}
                   onCancel={() => setEditing(null)}
                   onDone={() => {
                     setEditing(null)
@@ -261,6 +281,7 @@ export default function Bills() {
                         b.category,
                         b.supplier_id ? supplierName.get(b.supplier_id) : null,
                         b.property_id ? propertyName.get(b.property_id) : null,
+                        b.asset_id ? `for ${assetName.get(b.asset_id) ?? 'asset'}` : null,
                         b.payment_day ? `paid on the ${b.payment_day}${ordinal(b.payment_day)}` : null,
                       ]
                         .filter(Boolean)

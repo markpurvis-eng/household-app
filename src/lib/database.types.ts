@@ -108,6 +108,7 @@ export type Database = {
       bills: {
         Row: {
           amount: number | null
+          asset_id: string | null
           category: string | null
           contract_end_date: string | null
           created_at: string
@@ -125,6 +126,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount?: number | null
+          asset_id?: string | null
           category?: string | null
           contract_end_date?: string | null
           created_at?: string
@@ -141,6 +143,7 @@ export type Database = {
         }
         Update: {
           amount?: number | null
+          asset_id?: string | null
           category?: string | null
           contract_end_date?: string | null
           created_at?: string
@@ -156,6 +159,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "bills_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "bills_household_id_fkey"
             columns: ["household_id"]

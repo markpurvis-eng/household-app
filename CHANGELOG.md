@@ -2,6 +2,9 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.5.1 (9 Dec 2026)
+- Bills: can be linked to an asset (e.g. the car); shown on the bill as "for <asset>". Migration `bills_asset_link` (bills.asset_id); road tax linked to the Kia.
+
 ## v0.5.0 (8 Dec 2026)
 - Assets: new tab listing each asset with its details, linked work and documents.
 - Bottom menu is now two rows of four on phones.
