@@ -5,11 +5,15 @@ import RelatedDocs from '../components/RelatedDocs.tsx'
 import type { Database } from '../lib/database.types.ts'
 import { formatDate } from '../lib/format.ts'
 import { cardCls, linkBtn } from '../lib/ui.ts'
+import AssetBanner from '../components/AssetBanner.tsx'
+import { useAssetParam } from '../lib/useAssetParam.ts'
 
 type Asset = Database['public']['Tables']['assets']['Row']
 type Work = { id: string; title: string; completed_on: string | null }
 
+/** Appliances, equipment and the car itself: rows of the `assets` table. */
 export default function Assets() {
+  const assetFilter = useAssetParam()
   const [rows, setRows] = useState<Asset[]>([])
   const [properties, setProperties] = useState<Record<string, string>>({})
   const [work, setWork] = useState<Record<string, Work[]>>({})
@@ -27,13 +31,14 @@ export default function Assets() {
         supabase.from('jobs').select('id, title, completed_on').order('completed_on', { ascending: false }),
       ])
       if (cancelled) return
+      const items = (a.data ?? []).filter((x) => !assetFilter || x.property_id === assetFilter)
       const err = a.error ?? p.error ?? d.error ?? j.error
       if (err) setError(err.message)
       else {
-        setRows(a.data ?? [])
+        setRows(items)
         setProperties(Object.fromEntries((p.data ?? []).map((x) => [x.id, x.name])))
         const byAsset: Record<string, Work[]> = {}
-        for (const asset of a.data ?? []) {
+        for (const asset of items) {
           const jobIds = new Set((d.data ?? []).filter((x) => x.asset_id === asset.id).map((x) => x.job_id))
           byAsset[asset.id] = (j.data ?? []).filter((x) => jobIds.has(x.id))
         }
@@ -45,17 +50,18 @@ export default function Assets() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [assetFilter])
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold">Assets</h2>
+      <AssetBanner />
+      <h2 className="text-lg font-semibold">Appliances, equipment and warranties</h2>
 
       {error && <p className="text-red-600">{error}</p>}
       {loading ? (
         <p className="text-slate-500">Loading…</p>
       ) : rows.length === 0 ? (
-        !error && <p className="text-slate-500">No assets yet.</p>
+        !error && <p className="text-slate-500">Nothing here yet.</p>
       ) : (
         <ul className="space-y-2">
           {rows.map((a) => (

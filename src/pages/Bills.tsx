@@ -4,6 +4,8 @@ import type { Database } from '../lib/database.types.ts'
 import { annualise, formatDate, formatGBP } from '../lib/format.ts'
 import RelatedDocs from '../components/RelatedDocs.tsx'
 import { cardCls, dangerBtn, dueInfo, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
+import AssetBanner from '../components/AssetBanner.tsx'
+import { useAssetParam } from '../lib/useAssetParam.ts'
 
 type Tables = Database['public']['Tables']
 type Bill = Tables['bills']['Row']
@@ -46,16 +48,17 @@ interface FormState {
   notes: string
 }
 
-function toForm(b?: Bill): FormState {
+function toForm(b?: Bill, defaultProperty = ''): FormState {
   return {
     name: b?.name ?? '',
     category: b?.category ?? '',
     amount: b?.amount != null ? String(b.amount) : '',
-    frequency: b?.frequency ?? 'monthly',
+    // New bills default to monthly; an existing one-off bill keeps its blank frequency.
+    frequency: b ? (b.frequency ?? '') : 'monthly',
     payment_day: b?.payment_day != null ? String(b.payment_day) : '',
     contract_end_date: b?.contract_end_date ?? '',
     supplier_id: b?.supplier_id ?? '',
-    property_id: b?.property_id ?? '',
+    property_id: b?.property_id ?? defaultProperty,
     asset_id: b?.asset_id ?? '',
     notes: b?.notes ?? '',
   }
@@ -81,6 +84,7 @@ function BillForm({
   properties,
   suppliers,
   assets,
+  defaultProperty,
   onDone,
   onCancel,
 }: {
@@ -88,10 +92,11 @@ function BillForm({
   properties: Property[]
   suppliers: Supplier[]
   assets: Asset[]
+  defaultProperty: string
   onDone: () => void
   onCancel: () => void
 }) {
-  const [f, setF] = useState<FormState>(toForm(initial))
+  const [f, setF] = useState<FormState>(toForm(initial, defaultProperty))
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const set = (key: keyof FormState) => (e: { target: { value: string } }) =>
@@ -149,7 +154,7 @@ function BillForm({
         ))}
       </select>
       <select value={f.asset_id} onChange={set('asset_id')} className={inputCls}>
-        <option value="">Linked asset, e.g. car (optional)…</option>
+        <option value="">Linked item, e.g. boiler (optional)…</option>
         {assets.map((a) => (
           <option key={a.id} value={a.id}>
             {a.name}
@@ -171,7 +176,7 @@ function BillForm({
 }
 
 export default function Bills() {
-  const [rows, setRows] = useState<Bill[]>([])
+  const [allRows, setRows] = useState<Bill[]>([])
   const [properties, setProperties] = useState<Property[]>([])
   const [suppliers, setSuppliers] = useState<Supplier[]>([])
   const [assets, setAssets] = useState<Asset[]>([])
@@ -206,6 +211,8 @@ export default function Bills() {
     }
   }, [reloadKey])
 
+  const assetFilter = useAssetParam()
+  const rows = useMemo(() => (assetFilter ? allRows.filter((b) => b.property_id === assetFilter) : allRows), [allRows, assetFilter])
   const propertyName = useMemo(() => new Map(properties.map((p) => [p.id, p.name])), [properties])
   const assetName = useMemo(() => new Map(assets.map((a) => [a.id, a.name])), [assets])
   const supplierName = useMemo(() => new Map(suppliers.map((s) => [s.id, s.name])), [suppliers])
@@ -224,6 +231,7 @@ export default function Bills() {
 
   return (
     <div className="space-y-4">
+      <AssetBanner />
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Bills and subscriptions</h2>
         <button type="button" className={primaryBtn} onClick={() => setEditing(editing === 'new' ? null : 'new')}>
@@ -238,6 +246,7 @@ export default function Bills() {
           properties={properties}
           suppliers={suppliers}
           assets={assets}
+          defaultProperty={assetFilter ?? ''}
           onCancel={() => setEditing(null)}
           onDone={() => {
             setEditing(null)
@@ -264,6 +273,7 @@ export default function Bills() {
                   properties={properties}
                   suppliers={suppliers}
                   assets={assets}
+                  defaultProperty=""
                   onCancel={() => setEditing(null)}
                   onDone={() => {
                     setEditing(null)

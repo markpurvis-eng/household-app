@@ -3,7 +3,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.ts'
 import type { Database } from '../lib/database.types.ts'
 import { formatGBP } from '../lib/format.ts'
-import { JOB_STATUSES, cardCls, inputCls, primaryBtn, statusLabel } from '../lib/ui.ts'
+import { JOB_STATUSES, cardCls, inputCls, linkBtn, primaryBtn, statusLabel } from '../lib/ui.ts'
+import AssetBanner from '../components/AssetBanner.tsx'
+import { useAssetParam } from '../lib/useAssetParam.ts'
 
 type Property = Database['public']['Tables']['properties']['Row']
 type Project = Database['public']['Tables']['projects']['Row']
@@ -26,8 +28,9 @@ interface JobRow {
 export default function Jobs() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const statusFilter = params.get('status') ?? 'open'
+  const statusFilter = params.get('status') ?? 'all'
   const projectFilter = params.get('project') ?? ''
+  const assetFilter = useAssetParam()
 
   const [jobs, setJobs] = useState<JobRow[]>([])
   const [finance, setFinance] = useState<Map<string, Finance>>(new Map())
@@ -40,7 +43,7 @@ export default function Jobs() {
 
   const [showForm, setShowForm] = useState(false)
   const [title, setTitle] = useState('')
-  const [propertyId, setPropertyId] = useState('')
+  const [propertyId, setPropertyId] = useState(assetFilter ?? '')
   const [projectId, setProjectId] = useState('')
   const [roomId, setRoomId] = useState('')
   const [supplierId, setSupplierId] = useState('')
@@ -83,12 +86,13 @@ export default function Jobs() {
   const visible = useMemo(
     () =>
       jobs.filter((j) => {
+        if (assetFilter && j.property_id !== assetFilter) return false
         if (projectFilter && j.project_id !== projectFilter) return false
         if (statusFilter === 'open') return j.status !== 'complete' && j.status !== 'cancelled'
         if (statusFilter === 'all') return true
         return j.status === statusFilter
       }),
-    [jobs, statusFilter, projectFilter],
+    [jobs, statusFilter, projectFilter, assetFilter],
   )
 
   const selectedProperty = properties.find((p) => p.id === propertyId)
@@ -128,11 +132,17 @@ export default function Jobs() {
 
   return (
     <div className="space-y-4">
+      <AssetBanner />
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Jobs</h2>
-        <button type="button" className={primaryBtn} onClick={() => setShowForm((v) => !v)}>
-          {showForm ? 'Cancel' : 'New job'}
-        </button>
+        <div className="flex items-center gap-4">
+          <Link to={assetFilter ? `/projects?asset=${assetFilter}` : '/projects'} className={linkBtn}>
+            Projects
+          </Link>
+          <button type="button" className={primaryBtn} onClick={() => setShowForm((v) => !v)}>
+            {showForm ? 'Cancel' : 'New job'}
+          </button>
+        </div>
       </div>
 
       {error && <p className="text-red-600">{error}</p>}
@@ -211,7 +221,7 @@ export default function Jobs() {
         </select>
         <select value={projectFilter} onChange={(e) => setFilter('project', e.target.value)} className={inputCls}>
           <option value="">All projects</option>
-          {projects.map((p) => (
+          {projects.filter((p) => !assetFilter || p.property_id === assetFilter).map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>

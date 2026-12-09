@@ -1,20 +1,26 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.ts'
 import type { Database } from '../lib/database.types.ts'
 import { formatDate } from '../lib/format.ts'
 import { cardCls, dangerBtn, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
+import AssetBanner from '../components/AssetBanner.tsx'
+import { useAssetParam } from '../lib/useAssetParam.ts'
 
 type Doc = Database['public']['Tables']['documents']['Row'] & { suppliers: { name: string } | null }
 
 const KINDS = ['certificate', 'invoice', 'quote', 'receipt', 'warranty', 'policy', 'manual', 'other']
 
 export default function Documents() {
+  const assetFilter = useAssetParam()
+  const [params] = useSearchParams()
+  const kindFilter = params.get('kind')
   const [rows, setRows] = useState<Doc[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [reloadKey, setReloadKey] = useState(0)
   const [title, setTitle] = useState('')
-  const [kind, setKind] = useState('other')
+  const [kind, setKind] = useState(kindFilter ?? 'other')
   const [expires, setExpires] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
@@ -22,10 +28,10 @@ export default function Documents() {
   useEffect(() => {
     let cancelled = false
     async function load() {
-      const { data, error: err } = await supabase
-        .from('documents')
-        .select('*, suppliers(name)')
-        .order('created_at', { ascending: false })
+      let query = supabase.from('documents').select('*, suppliers(name)').order('created_at', { ascending: false })
+      if (assetFilter) query = query.eq('property_id', assetFilter)
+      if (kindFilter) query = query.eq('kind', kindFilter)
+      const { data, error: err } = await query
       if (cancelled) return
       if (err) setError(err.message)
       else setRows((data ?? []) as Doc[])
@@ -35,7 +41,7 @@ export default function Documents() {
     return () => {
       cancelled = true
     }
-  }, [reloadKey])
+  }, [reloadKey, assetFilter, kindFilter])
 
   async function open(d: Doc) {
     if (!d.storage_path) return
@@ -79,6 +85,7 @@ export default function Documents() {
       original_filename: file.name,
       mime_type: file.type || null,
       source: 'upload',
+      ...(assetFilter ? { property_id: assetFilter } : {}),
     })
     if (insErr) {
       await supabase.storage.from('household-docs').remove([path])
@@ -94,7 +101,8 @@ export default function Documents() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold">Documents</h2>
+      <AssetBanner />
+      <h2 className="text-lg font-semibold">{kindFilter === 'certificate' ? 'Compliance certificates' : 'Documents'}</h2>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       <form onSubmit={upload} className={`${cardCls} space-y-2 p-3`}>

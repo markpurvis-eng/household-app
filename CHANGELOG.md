@@ -2,6 +2,15 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.6.0 (9 Dec 2026)
+- Organised by asset: Home shows "due in 90 days" (each item tagged with its asset) above a card per asset (Barbrook, Garden, Car, Rental Property, plus "+ Add asset"). An asset opens to category cards with counts (insurance, bills, jobs, appliances and warranties, reminders, documents, details), which open the existing lists filtered to that asset via `?asset=<id>`. Category set depends on the asset type (`src/lib/assetKinds.ts`).
+- Search box in the header on every screen; results list policies, bills, jobs, projects, suppliers, items, documents (tap to open), reminders and assets, each tagged with its asset.
+- New Reminders page (add, done, reopen, delete) and a Details page per asset (name, type, address, notes).
+- Bottom menu is now Home, Docs, Suppliers; the old Jobs, Policies, Bills and Assets tabs are reached through each asset. The appliances page moved to `/items`.
+- Jobs list now defaults to all jobs, not just open ones.
+- Fix: editing a one-off bill no longer switches it to monthly.
+- Migration `assets_by_property`: properties.kind now allows home, garden, vehicle, rental, other; Home renamed Barbrook, Verwood rental renamed Rental Property, Garden and Car added; the car's policy, road tax, reminder, service job and item, and the hedge and tree jobs, moved to Car and Garden; documents now take their asset from whatever they are linked to (trigger `trg_documents_set_property`); `due_soon` gained `property_id`.
+
 ## v0.5.1 (9 Dec 2026)
 - Bills: can be linked to an asset (e.g. the car); shown on the bill as "for <asset>". Migration `bills_asset_link` (bills.asset_id); road tax linked to the Kia.
 

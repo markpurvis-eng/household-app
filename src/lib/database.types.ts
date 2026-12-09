@@ -1451,6 +1451,7 @@ export type Database = {
           due_on: string | null
           household_id: string | null
           kind: string | null
+          property_id: string | null
           source_id: string | null
           source_table: string | null
           title: string | null
