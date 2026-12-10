@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.ts'
 import RelatedDocs from '../components/RelatedDocs.tsx'
 import AssetBanner from '../components/AssetBanner.tsx'
 import { useAssetParam } from '../lib/useAssetParam.ts'
-import { inputCls, linkBtn } from '../lib/ui.ts'
+import { inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
 import { focusCls, useFocusId, useScrollToFocus } from '../lib/useFocus.ts'
 import type { Database } from '../lib/database.types.ts'
 
@@ -26,6 +26,7 @@ export default function Suppliers() {
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [saving, setSaving] = useState(false)
+  const [showForm, setShowForm] = useState(false)
 
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -102,6 +103,7 @@ export default function Suppliers() {
       setTrade('')
       setPhone('')
       setEmail('')
+      setShowForm(false)
       setReloadKey((k) => k + 1)
     }
     setSaving(false)
@@ -114,6 +116,9 @@ export default function Suppliers() {
       <AssetBanner />
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Suppliers and tradesmen</h2>
+        <button type="button" className={`${primaryBtn} shrink-0 whitespace-nowrap`} onClick={() => setShowForm((v) => !v)}>
+          {showForm ? 'Cancel' : '+ Add'}
+        </button>
         <select
           value={assetFilter ?? ''}
           onChange={(e) => chooseAsset(e.target.value)}
@@ -129,6 +134,7 @@ export default function Suppliers() {
         </select>
       </div>
 
+      {showForm && (
       <form onSubmit={add} className="grid gap-2 rounded border border-slate-200 bg-white p-3 sm:grid-cols-2">
         <input required placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={field} />
         <input placeholder="Trade (e.g. electrician)" value={trade} onChange={(e) => setTrade(e.target.value)} className={field} />
@@ -142,6 +148,7 @@ export default function Suppliers() {
           {saving ? 'Saving…' : 'Add supplier'}
         </button>
       </form>
+      )}
 
       {error && <p className="text-red-600">{error}</p>}
       {loading ? (

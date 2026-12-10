@@ -2,6 +2,10 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.9.0 (10 Dec 2026)
+- Suppliers: the add-supplier fields are now hidden behind a "+ Add" button (closes again after saving). Documents: the upload form is hidden behind "+ Upload". Bills, Policies, Jobs, Reminders and the job page sections already worked this way.
+- Documents upload form now has an Asset dropdown (starts as the asset the page is filtered to), so uploaded documents show under the right asset. New document kind "inspection".
+
 ## v0.8.0 (10 Dec 2026)
 - Bills: two new frequencies, "Twice yearly" (x2 a year) and "Monthly, 10 payments a year" (x10 a year). The bill holds the amount of one payment. The Sandhill service charge is now twice yearly (£687.75) and the Barbrook council tax is 10 monthly payments (£361.28 each, £3,612.82 a year; the real first payment is £363.82 and the rest £361.00). Database change: bill frequency check widened.
 - Suppliers can be linked to one or more assets (new `supplier_properties` table). Each supplier card shows its assets with a "Change" tick list; existing suppliers were linked to the assets they have jobs on. Every asset page has a new "Suppliers" category, and supplier search results show their assets.

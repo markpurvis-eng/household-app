@@ -10,7 +10,9 @@ import { focusCls, useFocusId, useScrollToFocus } from '../lib/useFocus.ts'
 
 type Doc = Database['public']['Tables']['documents']['Row'] & { suppliers: { name: string } | null }
 
-const KINDS = ['certificate', 'invoice', 'quote', 'receipt', 'warranty', 'policy', 'manual', 'other']
+const KINDS = ['certificate', 'inspection', 'invoice', 'quote', 'receipt', 'warranty', 'policy', 'manual', 'other']
+
+type Asset = Pick<Database['public']['Tables']['properties']['Row'], 'id' | 'name'>
 
 export default function Documents() {
   const assetFilter = useAssetParam()
@@ -25,6 +27,11 @@ export default function Documents() {
   const [expires, setExpires] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
+  const [showForm, setShowForm] = useState(false)
+  const [assets, setAssets] = useState<Asset[]>([])
+  // The asset a new upload is filed under; starts as the asset the page is filtered to.
+  const [pickedAsset, setPickedAsset] = useState<string | null>(null)
+  const uploadAsset = pickedAsset ?? assetFilter ?? ''
 
   useEffect(() => {
     let cancelled = false
@@ -43,6 +50,14 @@ export default function Documents() {
       cancelled = true
     }
   }, [reloadKey, assetFilter, kindFilter])
+
+  useEffect(() => {
+    supabase
+      .from('properties')
+      .select('id, name')
+      .order('name')
+      .then(({ data }) => setAssets(data ?? []))
+  }, [])
 
   const focus = useFocusId()
   useScrollToFocus(!loading)
@@ -89,7 +104,7 @@ export default function Documents() {
       original_filename: file.name,
       mime_type: file.type || null,
       source: 'upload',
-      ...(assetFilter ? { property_id: assetFilter } : {}),
+      ...(uploadAsset ? { property_id: uploadAsset } : {}),
     })
     if (insErr) {
       await supabase.storage.from('household-docs').remove([path])
@@ -98,6 +113,8 @@ export default function Documents() {
       setTitle('')
       setExpires('')
       setFile(null)
+      setShowForm(false)
+      setPickedAsset(null)
       setReloadKey((k) => k + 1)
     }
     setSaving(false)
@@ -106,9 +123,15 @@ export default function Documents() {
   return (
     <div className="space-y-6">
       <AssetBanner />
-      <h2 className="text-lg font-semibold">{kindFilter === 'certificate' ? 'Compliance certificates' : 'Documents'}</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold">{kindFilter === 'certificate' ? 'Compliance certificates' : 'Documents'}</h2>
+        <button type="button" className={`${primaryBtn} shrink-0 whitespace-nowrap`} onClick={() => setShowForm((v) => !v)}>
+          {showForm ? 'Cancel' : '+ Upload'}
+        </button>
+      </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
+      {showForm && (
       <form onSubmit={upload} className={`${cardCls} space-y-2 p-3`}>
         <input type="file" accept=".pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className={inputCls} required />
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title (optional)" className={inputCls} />
@@ -120,10 +143,19 @@ export default function Documents() {
           </select>
           <input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} className={inputCls} aria-label="Expires on" />
         </div>
+        <select value={uploadAsset} onChange={(e) => setPickedAsset(e.target.value)} className={inputCls} aria-label="Asset">
+          <option value="">Asset (optional)…</option>
+          {assets.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+        </select>
         <button disabled={saving || !file} className={primaryBtn}>
           {saving ? 'Uploading…' : 'Upload'}
         </button>
       </form>
+      )}
 
       {loading ? (
         <p className="text-slate-500">Loading…</p>
