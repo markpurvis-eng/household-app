@@ -39,7 +39,14 @@ export function todayISO(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-const PERIODS_PER_YEAR: Record<string, number> = { weekly: 52, monthly: 12, quarterly: 4, annual: 1 }
+const PERIODS_PER_YEAR: Record<string, number> = {
+  weekly: 52,
+  monthly: 12,
+  quarterly: 4,
+  twice_yearly: 2,
+  monthly_10: 10, // ten monthly payments a year (e.g. council tax)
+  annual: 1,
+}
 
 /** Yearly cost of an amount paid at the given frequency (no frequency = treated as yearly). */
 export function annualise(amount: number | null | undefined, frequency: string | null | undefined): number {

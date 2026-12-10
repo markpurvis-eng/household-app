@@ -19,6 +19,7 @@ export type CategoryKey =
   | 'items'
   | 'reminders'
   | 'compliance'
+  | 'suppliers'
   | 'documents'
   | 'details'
 
@@ -38,6 +39,7 @@ const CATEGORIES: Record<string, CategoryDef[]> = {
     cat('work', 'Jobs and projects', 'Work done and planned'),
     cat('items', 'Appliances and warranties', 'Boiler, appliances'),
     cat('services', 'Servicing and checks', 'Boiler service, chimney, dates'),
+    cat('suppliers', 'Suppliers', 'Tradesmen and contractors'),
     cat('documents', 'Documents', 'Receipts, certificates'),
     cat('details', 'Details', 'Name, address, notes'),
   ],
@@ -45,6 +47,7 @@ const CATEGORIES: Record<string, CategoryDef[]> = {
     cat('jobs', 'Jobs and projects', 'Trees, fencing, landscaping'),
     cat('items', 'Equipment and warranties', 'Mower, furniture'),
     cat('reminders', 'Seasonal maintenance', 'Recurring jobs and dates'),
+    cat('suppliers', 'Suppliers', 'Tradesmen and contractors'),
     cat('documents', 'Documents', 'Receipts, certificates'),
     cat('details', 'Details', 'Name, notes'),
   ],
@@ -54,6 +57,7 @@ const CATEGORIES: Record<string, CategoryDef[]> = {
     cat('jobs', 'Servicing and repairs', 'Services, MOT, repairs'),
     cat('items', 'Vehicle and warranty', 'Make, model, warranty'),
     cat('reminders', 'MOT and service dates', 'Upcoming dates'),
+    cat('suppliers', 'Suppliers', 'Tradesmen and contractors'),
     cat('documents', 'Documents', 'Receipts, certificates'),
     cat('details', 'Details', 'Registration, notes'),
   ],
@@ -63,6 +67,7 @@ const CATEGORIES: Record<string, CategoryDef[]> = {
     cat('jobs', 'Repairs and jobs', 'Marked as rental expenses'),
     cat('compliance', 'Compliance', 'Gas safety, electrical, EPC'),
     cat('reminders', 'Reminders', 'Upcoming dates'),
+    cat('suppliers', 'Suppliers', 'Tradesmen and contractors'),
     cat('documents', 'Documents', 'Receipts, certificates'),
     cat('details', 'Details', 'Address, agent, notes'),
   ],
@@ -72,6 +77,7 @@ const CATEGORIES: Record<string, CategoryDef[]> = {
     cat('jobs', 'Jobs and projects', 'Work done and planned'),
     cat('items', 'Items and warranties', 'Equipment, warranties'),
     cat('reminders', 'Reminders', 'Upcoming dates'),
+    cat('suppliers', 'Suppliers', 'Tradesmen and contractors'),
     cat('documents', 'Documents', 'Receipts, certificates'),
     cat('details', 'Details', 'Name, notes'),
   ],
@@ -99,6 +105,8 @@ export function categoryPath(key: CategoryKey, assetId: string): string {
       return `/reminders?asset=${assetId}`
     case 'compliance':
       return `/documents?asset=${assetId}&kind=certificate`
+    case 'suppliers':
+      return `/suppliers?asset=${assetId}`
     case 'documents':
       return `/documents?asset=${assetId}`
     case 'details':

@@ -58,7 +58,7 @@ export default function Search() {
         supabase.from('bills').select('id, name, category, property_id').or(or(['name', 'category', 'notes'])).limit(LIMIT),
         supabase.from('jobs').select('id, title, status, property_id').or(or(['title', 'description', 'notes'])).limit(LIMIT),
         supabase.from('projects').select('id, name, status, property_id').or(or(['name', 'notes'])).limit(LIMIT),
-        supabase.from('suppliers').select('id, name, trade').or(or(['name', 'trade', 'contact_name', 'notes'])).limit(LIMIT),
+        supabase.from('suppliers').select('id, name, trade, supplier_properties(properties(name))').or(or(['name', 'trade', 'contact_name', 'notes'])).limit(LIMIT),
         supabase.from('assets').select('id, name, make, model, property_id').or(or(['name', 'make', 'model', 'serial_number', 'notes'])).limit(LIMIT),
         supabase
           .from('documents')
@@ -112,7 +112,7 @@ export default function Search() {
           })
         for (const x of doc.data ?? [])
           out.push({ key: `d${x.id}`, type: 'Document', title: x.title, sub: x.kind ?? undefined, propertyId: x.property_id, storagePath: x.storage_path, to: assetTo('/documents', x.property_id, x.id) })
-        for (const x of sup.data ?? []) out.push({ key: `s${x.id}`, type: 'Supplier', title: x.name, sub: x.trade ?? undefined, to: `/suppliers?focus=${x.id}` })
+        for (const x of sup.data ?? []) out.push({ key: `s${x.id}`, type: 'Supplier', title: x.name, sub: [x.trade, ...x.supplier_properties.map((l) => l.properties?.name)].filter(Boolean).join(' · ') || undefined, to: `/suppliers?focus=${x.id}` })
         setHits(out)
       }
       setSearching(false)

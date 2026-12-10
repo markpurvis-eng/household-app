@@ -33,6 +33,8 @@ const FREQ_LABEL: Record<string, string> = {
   weekly: 'week',
   monthly: 'month',
   quarterly: 'quarter',
+  twice_yearly: 'half year',
+  monthly_10: 'month (10 a year)',
   annual: 'year',
 }
 
@@ -130,6 +132,8 @@ function BillForm({
         <option value="weekly">Weekly</option>
         <option value="monthly">Monthly</option>
         <option value="quarterly">Quarterly</option>
+        <option value="twice_yearly">Twice yearly</option>
+        <option value="monthly_10">Monthly, 10 payments a year</option>
         <option value="annual">Annually</option>
         <option value="">One-off (not in yearly total)</option>
       </select>
