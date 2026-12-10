@@ -12,7 +12,15 @@ export function useScrollToFocus(ready: boolean) {
   const focus = useFocusId()
   useEffect(() => {
     if (!ready || !focus) return
+    // Items near the end of a list can't reach the top of the screen unless there is room below them,
+    // so add a screen's worth of space under the page while an item is focused.
+    const main = document.querySelector('main')
+    const before = main?.style.paddingBottom ?? ''
+    if (main) main.style.paddingBottom = '100vh'
     document.getElementById(`item-${focus}`)?.scrollIntoView({ block: 'start' })
+    return () => {
+      if (main) main.style.paddingBottom = before
+    }
   }, [ready, focus])
 }
 

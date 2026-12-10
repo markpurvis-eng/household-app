@@ -2,6 +2,9 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.7.1 (10 Dec 2026)
+- Search: fixed a tapped result near the end of a list (e.g. the Railcard bill) not reaching the top of the screen. Blank space is now added under the list while an item is focused (`src/lib/useFocus.ts`).
+
 ## v0.7.0 (10 Dec 2026)
 - Bills and subscriptions: new "Regular bills" and "One-off bills" tick boxes (both on by default) so either or both can be shown. The monthly/yearly total still counts every regular bill for the asset.
 - Search: tapping a result now opens the right list with that item scrolled to the top and outlined (`?focus=<id>`, shared helper `src/lib/useFocus.ts`). Project and supplier results now open the Projects and Suppliers lists at the item. Reminders opens with completed ones shown when a result points at one.
