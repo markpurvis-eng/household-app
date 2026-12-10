@@ -14,6 +14,8 @@ export type CategoryKey =
   | 'insurance'
   | 'bills'
   | 'jobs'
+  | 'work'
+  | 'services'
   | 'items'
   | 'reminders'
   | 'compliance'
@@ -33,9 +35,9 @@ const CATEGORIES: Record<string, CategoryDef[]> = {
   home: [
     cat('insurance', 'Insurance', 'Buildings, contents'),
     cat('bills', 'Bills', 'Utilities, council tax, broadband'),
-    cat('jobs', 'Jobs and projects', 'Work done and planned'),
+    cat('work', 'Jobs and projects', 'Work done and planned'),
     cat('items', 'Appliances and warranties', 'Boiler, appliances'),
-    cat('reminders', 'Servicing and checks', 'Boiler, chimney, other dates'),
+    cat('services', 'Servicing and checks', 'Boiler service, chimney, dates'),
     cat('documents', 'Documents', 'Receipts, certificates'),
     cat('details', 'Details', 'Name, address, notes'),
   ],
@@ -87,6 +89,10 @@ export function categoryPath(key: CategoryKey, assetId: string): string {
       return `/bills?asset=${assetId}`
     case 'jobs':
       return `/jobs?asset=${assetId}&status=all`
+    case 'work':
+      return `/jobs?asset=${assetId}&status=all&kind=work`
+    case 'services':
+      return `/servicing?asset=${assetId}`
     case 'items':
       return `/items?asset=${assetId}`
     case 'reminders':

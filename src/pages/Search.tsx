@@ -50,7 +50,9 @@ export default function Search() {
       setSearching(true)
       const like = `%${clean}%`
       const or = (cols: string[]) => cols.map((c) => `${c}.ilike.${like}`).join(',')
-      const assetTo = (path: string, propertyId: string | null) => (propertyId ? `${path}?asset=${propertyId}` : path)
+      // Open the right list for the item's asset, with the item itself scrolled to the top (?focus=).
+      const assetTo = (path: string, propertyId: string | null, id: string) =>
+        `${path}?${propertyId ? `asset=${propertyId}&` : ''}focus=${id}`
       const [pol, bil, job, prj, sup, itm, doc, rem, ast] = await Promise.all([
         supabase.from('policies').select('id, kind, insurer, policy_number, property_id').or(or(['kind', 'insurer', 'policy_number', 'notes'])).limit(LIMIT),
         supabase.from('bills').select('id, name, category, property_id').or(or(['name', 'category', 'notes'])).limit(LIMIT),
@@ -82,14 +84,14 @@ export default function Search() {
             title: [x.kind, x.insurer].filter(Boolean).join(' · '),
             sub: x.policy_number ?? undefined,
             propertyId: x.property_id,
-            to: assetTo('/policies', x.property_id),
+            to: assetTo('/policies', x.property_id, x.id),
           })
         for (const x of bil.data ?? [])
-          out.push({ key: `b${x.id}`, type: 'Bill', title: x.name, sub: x.category ?? undefined, propertyId: x.property_id, to: assetTo('/bills', x.property_id) })
+          out.push({ key: `b${x.id}`, type: 'Bill', title: x.name, sub: x.category ?? undefined, propertyId: x.property_id, to: assetTo('/bills', x.property_id, x.id) })
         for (const x of job.data ?? [])
           out.push({ key: `j${x.id}`, type: 'Job', title: x.title, sub: statusLabel(x.status), propertyId: x.property_id, to: `/jobs/${x.id}` })
         for (const x of prj.data ?? [])
-          out.push({ key: `r${x.id}`, type: 'Project', title: x.name, sub: statusLabel(x.status), propertyId: x.property_id, to: `/jobs?project=${x.id}&status=all` })
+          out.push({ key: `r${x.id}`, type: 'Project', title: x.name, sub: statusLabel(x.status), propertyId: x.property_id, to: assetTo('/projects', x.property_id, x.id) })
         for (const x of itm.data ?? [])
           out.push({
             key: `i${x.id}`,
@@ -97,7 +99,7 @@ export default function Search() {
             title: x.name,
             sub: [x.make, x.model].filter(Boolean).join(' ') || undefined,
             propertyId: x.property_id,
-            to: assetTo('/items', x.property_id),
+            to: assetTo('/items', x.property_id, x.id),
           })
         for (const x of rem.data ?? [])
           out.push({
@@ -106,11 +108,11 @@ export default function Search() {
             title: x.title,
             sub: `${x.status === 'done' ? 'done' : 'due'} ${formatDate(x.due_on)}`,
             propertyId: x.property_id,
-            to: assetTo('/reminders', x.property_id),
+            to: assetTo('/reminders', x.property_id, x.id),
           })
         for (const x of doc.data ?? [])
-          out.push({ key: `d${x.id}`, type: 'Document', title: x.title, sub: x.kind ?? undefined, propertyId: x.property_id, storagePath: x.storage_path, to: assetTo('/documents', x.property_id) })
-        for (const x of sup.data ?? []) out.push({ key: `s${x.id}`, type: 'Supplier', title: x.name, sub: x.trade ?? undefined, to: '/suppliers' })
+          out.push({ key: `d${x.id}`, type: 'Document', title: x.title, sub: x.kind ?? undefined, propertyId: x.property_id, storagePath: x.storage_path, to: assetTo('/documents', x.property_id, x.id) })
+        for (const x of sup.data ?? []) out.push({ key: `s${x.id}`, type: 'Supplier', title: x.name, sub: x.trade ?? undefined, to: `/suppliers?focus=${x.id}` })
         setHits(out)
       }
       setSearching(false)

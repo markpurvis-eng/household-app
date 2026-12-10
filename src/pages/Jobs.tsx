@@ -18,6 +18,7 @@ interface JobRow {
   title: string
   status: string
   rental_expense: boolean
+  kind: string
   property_id: string
   project_id: string | null
   properties: { name: string } | null
@@ -31,6 +32,7 @@ export default function Jobs() {
   const statusFilter = params.get('status') ?? 'all'
   const projectFilter = params.get('project') ?? ''
   const assetFilter = useAssetParam()
+  const kindFilter = params.get('kind')
 
   const [jobs, setJobs] = useState<JobRow[]>([])
   const [finance, setFinance] = useState<Map<string, Finance>>(new Map())
@@ -48,6 +50,7 @@ export default function Jobs() {
   const [roomId, setRoomId] = useState('')
   const [supplierId, setSupplierId] = useState('')
   const [rentalOverride, setRentalOverride] = useState<boolean | null>(null)
+  const [jobKind, setJobKind] = useState(kindFilter ?? 'work')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export default function Jobs() {
       const [j, f, p, pr, r, s] = await Promise.all([
         supabase
           .from('jobs')
-          .select('id, title, status, rental_expense, property_id, project_id, properties(name), projects(name), suppliers(name)')
+          .select('id, title, status, rental_expense, kind, property_id, project_id, properties(name), projects(name), suppliers(name)')
           .order('created_at', { ascending: false }),
         supabase.from('job_finance').select('*'),
         supabase.from('properties').select('*').order('name'),
@@ -87,12 +90,13 @@ export default function Jobs() {
     () =>
       jobs.filter((j) => {
         if (assetFilter && j.property_id !== assetFilter) return false
+        if (kindFilter && j.kind !== kindFilter) return false
         if (projectFilter && j.project_id !== projectFilter) return false
         if (statusFilter === 'open') return j.status !== 'complete' && j.status !== 'cancelled'
         if (statusFilter === 'all') return true
         return j.status === statusFilter
       }),
-    [jobs, statusFilter, projectFilter, assetFilter],
+    [jobs, statusFilter, projectFilter, assetFilter, kindFilter],
   )
 
   const selectedProperty = properties.find((p) => p.id === propertyId)
@@ -120,6 +124,7 @@ export default function Jobs() {
         room_id: roomId || null,
         supplier_id: supplierId || null,
         rental_expense: rental,
+        kind: jobKind,
       })
       .select('id')
       .single()
@@ -134,7 +139,7 @@ export default function Jobs() {
     <div className="space-y-4">
       <AssetBanner />
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Jobs</h2>
+        <h2 className="text-lg font-semibold">{kindFilter === 'service' ? 'Servicing and checks: jobs' : 'Jobs'}</h2>
         <div className="flex items-center gap-4">
           <Link to={assetFilter ? `/projects?asset=${assetFilter}` : '/projects'} className={linkBtn}>
             Projects
@@ -199,6 +204,10 @@ export default function Jobs() {
               </option>
             ))}
           </select>
+          <select value={jobKind} onChange={(e) => setJobKind(e.target.value)} className={`${inputCls} sm:col-span-2`}>
+            <option value="work">Type: work (repair, improvement, project)</option>
+            <option value="service">Type: service or check (boiler service, MOT, safety check)</option>
+          </select>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" checked={rental} onChange={(e) => setRentalOverride(e.target.checked)} />
             Rental expense (for tax records)
@@ -245,6 +254,7 @@ export default function Jobs() {
                   <p className="text-sm text-slate-500">
                     {[j.suppliers?.name, j.projects?.name, j.properties?.name].filter(Boolean).join(' · ')}
                     {j.rental_expense ? ' · rental' : ''}
+                    {j.kind === 'service' ? ' · service' : ''}
                   </p>
                   <p className="text-sm text-slate-600">
                     Contract {formatGBP(f?.contract_value)} · Paid {formatGBP(f?.paid)} · Outstanding {formatGBP(f?.outstanding)}

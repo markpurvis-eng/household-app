@@ -5,6 +5,7 @@ import { formatDate, todayISO } from '../lib/format.ts'
 import { cardCls, dangerBtn, dueInfo, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
 import AssetBanner from '../components/AssetBanner.tsx'
 import { useAssetParam } from '../lib/useAssetParam.ts'
+import { focusCls, useFocusId, useScrollToFocus } from '../lib/useFocus.ts'
 
 type Tables = Database['public']['Tables']
 type Reminder = Tables['reminders']['Row']
@@ -12,9 +13,10 @@ type Property = Tables['properties']['Row']
 
 export default function Reminders() {
   const assetFilter = useAssetParam()
+  const focus = useFocusId()
   const [allRows, setRows] = useState<Reminder[]>([])
   const [properties, setProperties] = useState<Property[]>([])
-  const [showDone, setShowDone] = useState(false)
+  const [showDone, setShowDone] = useState(focus != null) // a tapped search result may be a completed one
   const [adding, setAdding] = useState(false)
   const [title, setTitle] = useState('')
   const [dueOn, setDueOn] = useState('')
@@ -47,6 +49,7 @@ export default function Reminders() {
     }
   }, [reloadKey])
 
+  useScrollToFocus(!loading)
   const propertyName = useMemo(() => new Map(properties.map((p) => [p.id, p.name])), [properties])
   const rows = useMemo(
     () =>
@@ -147,7 +150,7 @@ export default function Reminders() {
       ) : (
         <ul className="space-y-2">
           {rows.map((r) => (
-            <li key={r.id} className={`${cardCls} px-3 py-2`}>
+            <li key={r.id} id={`item-${r.id}`} className={`${cardCls} px-3 py-2 ${focusCls(r.id, focus)}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className={`font-medium ${r.status === 'done' ? 'text-slate-400 line-through' : ''}`}>{r.title}</p>

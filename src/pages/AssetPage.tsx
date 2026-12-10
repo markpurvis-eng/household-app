@@ -25,7 +25,8 @@ export default function AssetPage() {
       const horizon = new Date()
       horizon.setDate(horizon.getDate() + HORIZON_DAYS)
       const head = { count: 'exact', head: true } as const
-      const [a, pol, bil, job, itm, rem, doc, cert, d] = await Promise.all([
+      // jw and js count work and service jobs separately (the Barbrook categories split them).
+      const [a, pol, bil, job, itm, rem, doc, cert, d, jw, js] = await Promise.all([
         supabase.from('properties').select('*').eq('id', id).maybeSingle(),
         supabase.from('policies').select('id', head).eq('property_id', id),
         supabase.from('bills').select('id', head).eq('property_id', id),
@@ -40,9 +41,11 @@ export default function AssetPage() {
           .eq('property_id', id)
           .lte('due_on', horizon.toISOString().slice(0, 10))
           .order('due_on'),
+        supabase.from('jobs').select('id', head).eq('property_id', id).eq('kind', 'work'),
+        supabase.from('jobs').select('id', head).eq('property_id', id).eq('kind', 'service'),
       ])
       if (cancelled) return
-      const err = a.error ?? pol.error ?? bil.error ?? job.error ?? itm.error ?? rem.error ?? doc.error ?? cert.error ?? d.error
+      const err = a.error ?? pol.error ?? bil.error ?? job.error ?? itm.error ?? rem.error ?? doc.error ?? cert.error ?? d.error ?? jw.error ?? js.error
       if (err) setError(err.message)
       else {
         setAsset(a.data)
@@ -50,6 +53,8 @@ export default function AssetPage() {
           insurance: pol.count ?? 0,
           bills: bil.count ?? 0,
           jobs: job.count ?? 0,
+          work: jw.count ?? 0,
+          services: (js.count ?? 0) + (rem.count ?? 0),
           items: itm.count ?? 0,
           reminders: rem.count ?? 0,
           compliance: cert.count ?? 0,

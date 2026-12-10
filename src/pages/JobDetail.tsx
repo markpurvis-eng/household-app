@@ -414,6 +414,15 @@ export default function JobDetail() {
               </option>
             ))}
           </select>
+          <select
+            value={job.kind}
+            onChange={(e) => run(supabase.from('jobs').update({ kind: e.target.value }).eq('id', id))}
+            className={inputCls}
+            aria-label="Job type"
+          >
+            <option value="work">Type: work</option>
+            <option value="service">Type: service or check</option>
+          </select>
           <label className="text-sm text-slate-600">
             Guarantee ends
             <input

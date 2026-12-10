@@ -7,6 +7,7 @@ import { formatDate } from '../lib/format.ts'
 import { cardCls, linkBtn } from '../lib/ui.ts'
 import AssetBanner from '../components/AssetBanner.tsx'
 import { useAssetParam } from '../lib/useAssetParam.ts'
+import { focusCls, useFocusId, useScrollToFocus } from '../lib/useFocus.ts'
 
 type Asset = Database['public']['Tables']['assets']['Row']
 type Work = { id: string; title: string; completed_on: string | null }
@@ -52,6 +53,9 @@ export default function Assets() {
     }
   }, [assetFilter])
 
+  const focus = useFocusId()
+  useScrollToFocus(!loading)
+
   return (
     <div className="space-y-4">
       <AssetBanner />
@@ -65,7 +69,7 @@ export default function Assets() {
       ) : (
         <ul className="space-y-2">
           {rows.map((a) => (
-            <li key={a.id} className={`${cardCls} px-3 py-2`}>
+            <li key={a.id} id={`item-${a.id}`} className={`${cardCls} px-3 py-2 ${focusCls(a.id, focus)}`}>
               <p className="font-medium">{a.name}</p>
               <p className="text-sm text-slate-600">
                 {[[a.make, a.model].filter(Boolean).join(' '), properties[a.property_id]].filter(Boolean).join(' · ')}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase.ts'
 import RelatedDocs from '../components/RelatedDocs.tsx'
+import { focusCls, useFocusId, useScrollToFocus } from '../lib/useFocus.ts'
 import type { Database } from '../lib/database.types.ts'
 
 type Supplier = Database['public']['Tables']['suppliers']['Row']
@@ -31,6 +32,9 @@ export default function Suppliers() {
       cancelled = true
     }
   }, [reloadKey])
+
+  const focus = useFocusId()
+  useScrollToFocus(!loading)
 
   async function add(e: FormEvent) {
     e.preventDefault()
@@ -81,7 +85,7 @@ export default function Suppliers() {
       ) : (
         <ul className="divide-y divide-slate-200 rounded border border-slate-200 bg-white">
           {rows.map((s) => (
-            <li key={s.id} className="px-3 py-2">
+            <li key={s.id} id={`item-${s.id}`} className={`px-3 py-2 ${focusCls(s.id, focus)}`}>
               <p className="font-medium">
                 {s.name}
                 {s.trade ? <span className="font-normal text-slate-500"> · {s.trade}</span> : null}

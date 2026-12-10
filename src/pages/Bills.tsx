@@ -6,6 +6,7 @@ import RelatedDocs from '../components/RelatedDocs.tsx'
 import { cardCls, dangerBtn, dueInfo, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
 import AssetBanner from '../components/AssetBanner.tsx'
 import { useAssetParam } from '../lib/useAssetParam.ts'
+import { focusCls, useFocusId, useScrollToFocus } from '../lib/useFocus.ts'
 
 type Tables = Database['public']['Tables']
 type Bill = Tables['bills']['Row']
@@ -212,10 +213,16 @@ export default function Bills() {
   }, [reloadKey])
 
   const assetFilter = useAssetParam()
+  const focus = useFocusId()
+  useScrollToFocus(!loading)
+  const [showRegular, setShowRegular] = useState(true)
+  const [showOneOff, setShowOneOff] = useState(true)
   const rows = useMemo(() => (assetFilter ? allRows.filter((b) => b.property_id === assetFilter) : allRows), [allRows, assetFilter])
   const propertyName = useMemo(() => new Map(properties.map((p) => [p.id, p.name])), [properties])
   const assetName = useMemo(() => new Map(assets.map((a) => [a.id, a.name])), [assets])
   const supplierName = useMemo(() => new Map(suppliers.map((s) => [s.id, s.name])), [suppliers])
+  // Regular bills have a frequency, one-off bills do not. The totals below always use every regular bill.
+  const visible = useMemo(() => rows.filter((b) => (b.frequency ? showRegular : showOneOff)), [rows, showRegular, showOneOff])
   const yearly = useMemo(() => rows.reduce((sum, b) => (b.frequency ? sum + annualise(b.amount, b.frequency) : sum), 0), [rows])
 
   const reload = () => setReloadKey((k) => k + 1)
@@ -257,15 +264,30 @@ export default function Bills() {
 
       {rows.length > 0 && (
         <p className="text-sm text-slate-600">
-          {rows.length} {rows.length === 1 ? 'bill' : 'bills'} · about {formatGBP(yearly / 12)} a month · {formatGBP(yearly)} a year
+          {visible.length === rows.length ? rows.length : `${visible.length} of ${rows.length}`} {rows.length === 1 ? 'bill' : 'bills'} · about {formatGBP(yearly / 12)} a month · {formatGBP(yearly)} a year
         </p>
+      )}
+
+      {rows.length > 0 && (
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={showRegular} onChange={(e) => setShowRegular(e.target.checked)} />
+            Regular bills
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={showOneOff} onChange={(e) => setShowOneOff(e.target.checked)} />
+            One-off bills
+          </label>
+        </div>
       )}
 
       {rows.length === 0 && editing !== 'new' ? (
         <p className="text-slate-500">No bills yet.</p>
+      ) : visible.length === 0 && editing !== 'new' ? (
+        <p className="text-slate-500">Nothing selected: tick Regular bills or One-off bills.</p>
       ) : (
         <ul className="space-y-2">
-          {rows.map((b) =>
+          {visible.map((b) =>
             editing === b.id ? (
               <li key={b.id}>
                 <BillForm
@@ -282,7 +304,7 @@ export default function Bills() {
                 />
               </li>
             ) : (
-              <li key={b.id} className={`${cardCls} px-3 py-2`}>
+              <li key={b.id} id={`item-${b.id}`} className={`${cardCls} px-3 py-2 ${focusCls(b.id, focus)}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">{b.name}</p>

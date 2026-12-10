@@ -6,6 +6,7 @@ import RelatedDocs from '../components/RelatedDocs.tsx'
 import { cardCls, dangerBtn, dueInfo, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
 import AssetBanner from '../components/AssetBanner.tsx'
 import { useAssetParam } from '../lib/useAssetParam.ts'
+import { focusCls, useFocusId, useScrollToFocus } from '../lib/useFocus.ts'
 
 type Tables = Database['public']['Tables']
 type Policy = Tables['policies']['Row']
@@ -177,6 +178,8 @@ export default function Policies() {
   }, [reloadKey])
 
   const assetFilter = useAssetParam()
+  const focus = useFocusId()
+  useScrollToFocus(!loading)
   const rows = useMemo(() => (assetFilter ? allRows.filter((p) => p.property_id === assetFilter) : allRows), [allRows, assetFilter])
   const propertyName = useMemo(() => new Map(properties.map((p) => [p.id, p.name])), [properties])
   const yearly = useMemo(() => rows.reduce((sum, p) => sum + annualise(p.premium, p.premium_frequency), 0), [rows])
@@ -266,7 +269,7 @@ export default function Policies() {
                 />
               </li>
             ) : (
-              <li key={p.id} className={`${cardCls} px-3 py-2`}>
+              <li key={p.id} id={`item-${p.id}`} className={`${cardCls} px-3 py-2 ${focusCls(p.id, focus)}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">

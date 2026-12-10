@@ -491,6 +491,7 @@ export type Database = {
           description: string | null
           household_id: string
           id: string
+          kind: string
           notes: string | null
           project_id: string | null
           property_id: string
@@ -513,6 +514,7 @@ export type Database = {
           description?: string | null
           household_id?: string
           id?: string
+          kind?: string
           notes?: string | null
           project_id?: string | null
           property_id: string
@@ -534,6 +536,7 @@ export type Database = {
           description?: string | null
           household_id?: string
           id?: string
+          kind?: string
           notes?: string | null
           project_id?: string | null
           property_id?: string

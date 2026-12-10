@@ -15,6 +15,7 @@ import Documents from './pages/Documents.tsx'
 import Assets from './pages/Assets.tsx'
 import Reminders from './pages/Reminders.tsx'
 import Search from './pages/Search.tsx'
+import Servicing from './pages/Servicing.tsx'
 
 export default function App() {
   const { session, loading } = useAuth()
@@ -38,6 +39,7 @@ export default function App() {
         {/* Appliances, equipment and the car itself: rows of the `assets` table (not the app's top-level assets). */}
         <Route path="items" element={<Assets />} />
         <Route path="reminders" element={<Reminders />} />
+        <Route path="servicing" element={<Servicing />} />
         <Route path="suppliers" element={<Suppliers />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

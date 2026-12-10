@@ -6,6 +6,7 @@ import { formatDate } from '../lib/format.ts'
 import { cardCls, dangerBtn, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
 import AssetBanner from '../components/AssetBanner.tsx'
 import { useAssetParam } from '../lib/useAssetParam.ts'
+import { focusCls, useFocusId, useScrollToFocus } from '../lib/useFocus.ts'
 
 type Doc = Database['public']['Tables']['documents']['Row'] & { suppliers: { name: string } | null }
 
@@ -42,6 +43,9 @@ export default function Documents() {
       cancelled = true
     }
   }, [reloadKey, assetFilter, kindFilter])
+
+  const focus = useFocusId()
+  useScrollToFocus(!loading)
 
   async function open(d: Doc) {
     if (!d.storage_path) return
@@ -128,7 +132,7 @@ export default function Documents() {
       ) : (
         <ul className="space-y-2">
           {rows.map((d) => (
-            <li key={d.id} className={`${cardCls} p-3`}>
+            <li key={d.id} id={`item-${d.id}`} className={`${cardCls} p-3 ${focusCls(d.id, focus)}`}>
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">{d.title}</p>

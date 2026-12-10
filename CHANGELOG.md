@@ -2,6 +2,11 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.7.0 (10 Dec 2026)
+- Bills and subscriptions: new "Regular bills" and "One-off bills" tick boxes (both on by default) so either or both can be shown. The monthly/yearly total still counts every regular bill for the asset.
+- Search: tapping a result now opens the right list with that item scrolled to the top and outlined (`?focus=<id>`, shared helper `src/lib/useFocus.ts`). Project and supplier results now open the Projects and Suppliers lists at the item. Reminders opens with completed ones shown when a result points at one.
+- Servicing and checks is now separate from Jobs and projects on Barbrook. Jobs have a type (work, or service or check) set when adding a job and changeable on the job page. New Servicing and checks page: reminders coming up, and service jobs done. The boiler annual service was moved to type service. The car is unchanged.
+
 ## v0.6.1 (9 Dec 2026)
 - Suppliers: each supplier's documents are now hidden behind a "Show N documents" button that expands the list in the card (and "Hide documents" to close it). `RelatedDocs` has a new `collapsible` option, used only here.
 
