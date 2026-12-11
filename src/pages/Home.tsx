@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.ts'
 import type { Database } from '../lib/database.types.ts'
-import { formatGBP } from '../lib/format.ts'
+import { DUE_DAYS, dueHorizonDate, formatGBP } from '../lib/format.ts'
 import { ASSET_KINDS, kindLabel } from '../lib/assetKinds.ts'
 import { cardCls, inputCls, linkBtn, primaryBtn } from '../lib/ui.ts'
 import DueList, { type DueItem } from '../components/DueList.tsx'
@@ -10,7 +10,7 @@ import DueList, { type DueItem } from '../components/DueList.tsx'
 type ProjectSpend = Database['public']['Views']['project_spend']['Row']
 type Asset = Database['public']['Tables']['properties']['Row']
 
-const HORIZON_DAYS = 90
+const SHOWN_DUE = 4
 
 export default function Home() {
   const [due, setDue] = useState<DueItem[]>([])
@@ -19,6 +19,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [reloadKey, setReloadKey] = useState(0)
+  const [showAllDue, setShowAllDue] = useState(false)
 
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
@@ -29,8 +30,11 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false
     async function load() {
-      const horizon = new Date()
-      horizon.setDate(horizon.getDate() + HORIZON_DAYS)
+      const today = new Date()
+      const horizon = new Date(today)
+      horizon.setDate(horizon.getDate() + DUE_DAYS)
+      // Reminders copied from the Finance calendar are removed once their date has passed.
+      await supabase.from('reminders').delete().eq('source', 'finance_calendar').lt('due_on', today.toISOString().slice(0, 10))
       const [d, s, a] = await Promise.all([
         supabase
           .from('due_soon')
@@ -44,7 +48,8 @@ export default function Home() {
       const err = d.error ?? s.error ?? a.error
       if (err) setError(err.message)
       else {
-        setDue(d.data ?? [])
+        const now = new Date()
+        setDue((d.data ?? []).filter((i) => !i.due_on || i.due_on <= dueHorizonDate(i, now)))
         setSpend(s.data ?? [])
         setAssets(a.data ?? [])
       }
@@ -89,9 +94,14 @@ export default function Home() {
 
       <section>
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Due in the next {HORIZON_DAYS} days
+          Due in the next {DUE_DAYS} days
         </h2>
-        <DueList items={due} assetNames={assetNames} />
+        <DueList items={showAllDue ? due : due.slice(0, SHOWN_DUE)} assetNames={assetNames} />
+        {due.length > SHOWN_DUE && (
+          <button type="button" onClick={() => setShowAllDue((v) => !v)} className={`${linkBtn} mt-2`}>
+            {showAllDue ? '← Show fewer' : `More (${due.length - SHOWN_DUE}) →`}
+          </button>
+        )}
       </section>
 
       <section>

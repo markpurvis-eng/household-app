@@ -39,6 +39,16 @@ export function todayISO(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+/** Look-ahead for Home and asset pages: Finance-calendar reminders show 30 days ahead, everything else 90. */
+export const DUE_DAYS = 90
+export const CALENDAR_DUE_DAYS = 30
+
+export function dueHorizonDate(item: { source: string | null }, today = new Date()): string {
+  const d = new Date(today)
+  d.setDate(d.getDate() + (item.source === 'finance_calendar' ? CALENDAR_DUE_DAYS : DUE_DAYS))
+  return d.toISOString().slice(0, 10)
+}
+
 const PERIODS_PER_YEAR: Record<string, number> = {
   weekly: 52,
   monthly: 12,

@@ -1154,6 +1154,7 @@ export type Database = {
           id: string
           notes: string | null
           property_id: string | null
+          source: string | null
           status: string
           title: string
           updated_at: string
@@ -1168,6 +1169,7 @@ export type Database = {
           id?: string
           notes?: string | null
           property_id?: string | null
+          source?: string | null
           status?: string
           title: string
           updated_at?: string
@@ -1181,6 +1183,7 @@ export type Database = {
           id?: string
           notes?: string | null
           property_id?: string | null
+          source?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -1495,6 +1498,7 @@ export type Database = {
           household_id: string | null
           kind: string | null
           property_id: string | null
+          source: string | null
           source_id: string | null
           source_table: string | null
           title: string | null

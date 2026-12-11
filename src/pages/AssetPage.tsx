@@ -1,3 +1,4 @@
+import { DUE_DAYS, dueHorizonDate } from '../lib/format.ts'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.ts'
@@ -8,7 +9,6 @@ import DueList, { type DueItem } from '../components/DueList.tsx'
 
 type Asset = Database['public']['Tables']['properties']['Row']
 
-const HORIZON_DAYS = 90
 
 export default function AssetPage() {
   const { id = '' } = useParams()
@@ -23,7 +23,7 @@ export default function AssetPage() {
     async function load() {
       setLoading(true)
       const horizon = new Date()
-      horizon.setDate(horizon.getDate() + HORIZON_DAYS)
+      horizon.setDate(horizon.getDate() + DUE_DAYS)
       const head = { count: 'exact', head: true } as const
       // jw and js count work and service jobs separately (the Barbrook categories split them).
       const [a, pol, bil, job, itm, rem, doc, cert, d, jw, js, sup] = await Promise.all([
@@ -62,7 +62,8 @@ export default function AssetPage() {
           compliance: cert.count ?? 0,
           documents: doc.count ?? 0,
         })
-        setDue(d.data ?? [])
+        const now = new Date()
+        setDue((d.data ?? []).filter((i) => !i.due_on || i.due_on <= dueHorizonDate(i, now)))
       }
       setLoading(false)
     }
@@ -107,7 +108,7 @@ export default function AssetPage() {
 
       <section>
         <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Due in the next {HORIZON_DAYS} days
+          Due in the next {DUE_DAYS} days
         </h3>
         <DueList items={due} />
       </section>

@@ -2,6 +2,9 @@
 
 Version is `APP_VERSION` in `src/lib/version.ts`, shown beside the title in the app header.
 
+## v0.10.0 (11 Dec 2026)
+- Home: "Due in the next 90 days" shows the first 4 items with a "More (N) →" link to show the rest. Reminders copied from the Finance calendar now only appear within 30 days (other items keep 90), on Home and on asset pages, and are deleted automatically once their date has passed. Database change: reminders have a `source` column (`finance_calendar` for the copied ones) and the `due_soon` view returns it.
+
 ## v0.9.0 (10 Dec 2026)
 - Suppliers: the add-supplier fields are now hidden behind a "+ Add" button (closes again after saving). Documents: the upload form is hidden behind "+ Upload". Bills, Policies, Jobs, Reminders and the job page sections already worked this way.
 - Documents upload form now has an Asset dropdown (starts as the asset the page is filtered to), so uploaded documents show under the right asset. New document kind "inspection".
